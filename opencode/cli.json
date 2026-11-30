@@ -4,6 +4,9 @@
     "sidebar": "hide"
   },
   "tabs": {
-    "mode": "on"
+    "mode": "on",
+    "layout": "horizontal",
+    "scope": "cwd",
+    "indicators": "numbers"
   }
 }

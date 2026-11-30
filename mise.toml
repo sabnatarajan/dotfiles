@@ -6,6 +6,10 @@
 "~/.config/nvim" = { source = "nvim", mode = "symlink" }
 "~/.config/starship/starship.toml" = { source = "starship/starship.toml", mode = "symlink" }
 
+# OpenCode
+# File-level link so machine-local files (service.json, plugins/) stay untracked.
+"~/.config/opencode/opencode.jsonc" = { source = "opencode/opencode.jsonc", mode = "symlink" }
+
 # Git
 "~/.config/git/config" = { source = "git/config", mode = "symlink" }
 "~/.config/git/ignore" = { source = "git/ignore", mode = "symlink" }

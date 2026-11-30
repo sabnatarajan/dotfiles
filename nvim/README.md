@@ -1,19 +1,17 @@
-> **Local note.** This directory is a vendored copy of
+> **Local note.** Vendored copy of
 > [kickstart.nvim](https://github.com/nvim-lua/kickstart.nvim) (commit `4f379a4`,
-> 2026-11-30) used as `~/.config/nvim` in this dotfiles repo.
+> 2026-11-30) used as `~/.config/nvim`.
 >
-> - Neovim and the tree-sitter CLI come from mise: `neovim@0.12.6`, `tree-sitter@0.27.2`.
-> - Local additions are marked with `-- local:` in `init.lua`:
->   * servers: `jsonls`, `yamlls`, `bashls`, `ruff` (plus `lua_ls`/`stylua`)
->   * formatters: `stylua` (lua), `ruff_format` (python), `shfmt` (sh); JSON/YAML
->     format via LSP fallback
->   * treesitter parsers: `json`, `yaml`, `python`
->   * 2-space indents (4 for python), and `.env` files treated as `sh` so they
->     get highlighting and bashls
-> - Everything else is upstream; add personal plugins in `lua/custom/plugins/`.
-> - To update from upstream: `git clone --depth 1 https://github.com/nvim-lua/kickstart.nvim /tmp/ks`
->   then copy `init.lua`, `lua/`, and `doc/` over this directory. Re-apply the
->   `-- local:` hunks afterwards (`git diff` against this README's commit).
+> - Neovim and the tree-sitter CLI come from mise (`neovim@0.12.6`, `tree-sitter@0.27.2`).
+> - Local changes to `init.lua`:
+>   * servers `jsonls`, `yamlls`, `bashls`, `ruff`
+>   * formatters `stylua`, `ruff_format`, `shfmt`; JSON/YAML use LSP formatting
+>   * treesitter parsers `json`, `yaml`, `python`
+>   * 2-space indents (4 for Python); `.env` files use the `sh` filetype
+>   * `:Update` updates plugins, parsers and Mason tools
+> - Add personal plugins in `lua/custom/plugins/`.
+> - To update from upstream, copy `init.lua`, `lua/` and `doc/` from a fresh
+>   clone, then re-apply the local changes listed above.
 
 # kickstart.nvim
 

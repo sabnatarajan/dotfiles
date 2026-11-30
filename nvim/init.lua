@@ -172,7 +172,7 @@ do
   -- See `:help 'confirm'`
   vim.o.confirm = true
 
-  -- local: sane defaults for dotfiles/scripts (python overrides in Section 2)
+  -- 2-space indentation by default; Python overrides this below
   vim.o.expandtab = true
   vim.o.tabstop = 2
   vim.o.shiftwidth = 2
@@ -258,7 +258,7 @@ do
     callback = function() vim.hl.on_yank() end,
   })
 
-  -- local: python uses 4-space indents (overrides the 2-space defaults)
+  -- Python uses 4-space indents
   vim.api.nvim_create_autocmd('FileType', {
     pattern = 'python',
     callback = function()
@@ -269,8 +269,7 @@ do
     end,
   })
 
-  -- local: Neovim detects `.env` as filetype `env`, which has no syntax or
-  -- parser. Treat dotenv files as shell so treesitter and bashls can help.
+  -- `.env` has no syntax or parser of its own; treat dotenv files as shell
   vim.api.nvim_create_autocmd({ 'BufRead', 'BufNewFile' }, {
     pattern = { '*.env', '.env', '.env.*' },
     callback = function() vim.bo.filetype = 'sh' end,
@@ -770,11 +769,11 @@ do
 
     stylua = {}, -- Used to format Lua code
 
-    -- local: basic editing + scripting support
+    -- Basic editing and scripting
     jsonls = {}, -- JSON / JSONC
     yamlls = {}, -- YAML
-    bashls = {}, -- sh / bash (also .env, see Section 2)
-    ruff = {}, -- Python linting, hover and formatting
+    bashls = {}, -- sh / bash (also .env)
+    ruff = {}, -- Python linting and code actions
 
     -- Special Lua Config, as recommended by neovim help docs
     lua_ls = {
@@ -878,12 +877,11 @@ do
       -- You can use 'stop_after_first' to run the first available formatter from the list
       -- javascript = { "prettierd", "prettier", stop_after_first = true },
 
-      -- local: basic editing + scripting support
+      -- Basic editing and scripting
       lua = { 'stylua' },
       python = { 'ruff_format' },
       sh = { 'shfmt' },
-      -- json/jsonc/yaml have no external formatter: `<leader>f` falls back to
-      -- LSP formatting (jsonls / yamlls) via `default_format_opts` above.
+      -- JSON/YAML use their LSP formatter via `default_format_opts` above
     },
   }
 
@@ -986,7 +984,6 @@ do
   vim.pack.add { { src = gh 'nvim-treesitter/nvim-treesitter', version = 'main' } }
 
   -- Ensure basic parsers are installed
-  -- local: json/yaml/python added for general editing + scripting
   local parsers = { 'bash', 'c', 'diff', 'html', 'json', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'python', 'query', 'vim', 'vimdoc', 'yaml' }
   require('nvim-treesitter').install(parsers)
 
@@ -1072,6 +1069,39 @@ do
   -- require 'custom.plugins.colorscheme'
   -- require 'custom.plugins.ui'
   -- require 'custom.plugins.git'
+end
+
+-- ============================================================
+-- SECTION 11: UPDATE COMMAND
+-- one command for plugins, treesitter parsers and Mason tools
+-- ============================================================
+do
+  -- Refresh the registry, then reinstall packages with a newer version.
+  local function update_mason()
+    local ok, registry = pcall(require, 'mason-registry')
+    if not ok then return end
+    vim.notify 'Mason: checking for package updates…'
+    registry.update(vim.schedule_wrap(function(success)
+      if not success then
+        vim.notify('Mason: could not refresh the registry', vim.log.levels.ERROR)
+        return
+      end
+      for _, pkg in ipairs(registry.get_installed_packages()) do
+        local installed, latest = pkg:get_installed_version(), pkg:get_latest_version()
+        if installed and latest and installed ~= latest then
+          vim.notify(('%s %s -> %s'):format(pkg.name, installed, latest))
+          pkg:install()
+        end
+      end
+    end))
+  end
+
+  vim.api.nvim_create_user_command('Update', function()
+    update_mason()
+    vim.cmd 'TSUpdate'
+    vim.pack.update(nil, { force = true }) -- apply plugin updates without review
+    vim.notify 'Update started; restart Neovim when Mason and treesitter finish.'
+  end, { desc = 'Update plugins, treesitter parsers and Mason tools' })
 end
 
 -- The line beneath this is called `modeline`. See `:help modeline`

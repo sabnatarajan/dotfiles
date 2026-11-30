@@ -3,12 +3,17 @@
 > 2026-11-30) used as `~/.config/nvim` in this dotfiles repo.
 >
 > - Neovim and the tree-sitter CLI come from mise: `neovim@0.12.6`, `tree-sitter@0.27.2`.
-> - `unzip` is missing on this machine; Mason will warn when installing zip-based
->   tools (e.g. `stylua`). Fix with `sudo apt install unzip`.
-> - The config below is upstream's; the only local edits belong in
->   `lua/custom/plugins/` or at the marked spots in `init.lua`.
+> - Local additions are marked with `-- local:` in `init.lua`:
+>   * servers: `jsonls`, `yamlls`, `bashls`, `ruff` (plus `lua_ls`/`stylua`)
+>   * formatters: `stylua` (lua), `ruff_format` (python), `shfmt` (sh); JSON/YAML
+>     format via LSP fallback
+>   * treesitter parsers: `json`, `yaml`, `python`
+>   * 2-space indents (4 for python), and `.env` files treated as `sh` so they
+>     get highlighting and bashls
+> - Everything else is upstream; add personal plugins in `lua/custom/plugins/`.
 > - To update from upstream: `git clone --depth 1 https://github.com/nvim-lua/kickstart.nvim /tmp/ks`
->   then copy `init.lua`, `lua/`, and `doc/` over this directory.
+>   then copy `init.lua`, `lua/`, and `doc/` over this directory. Re-apply the
+>   `-- local:` hunks afterwards (`git diff` against this README's commit).
 
 # kickstart.nvim
 

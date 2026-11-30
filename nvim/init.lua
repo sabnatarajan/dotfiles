@@ -171,6 +171,12 @@ do
   -- instead raise a dialog asking if you wish to save the current file(s)
   -- See `:help 'confirm'`
   vim.o.confirm = true
+
+  -- local: sane defaults for dotfiles/scripts (python overrides in Section 2)
+  vim.o.expandtab = true
+  vim.o.tabstop = 2
+  vim.o.shiftwidth = 2
+  vim.o.softtabstop = 2
 end
 
 -- ============================================================
@@ -250,6 +256,24 @@ do
     desc = 'Highlight when yanking (copying) text',
     group = vim.api.nvim_create_augroup('kickstart-highlight-yank', { clear = true }),
     callback = function() vim.hl.on_yank() end,
+  })
+
+  -- local: python uses 4-space indents (overrides the 2-space defaults)
+  vim.api.nvim_create_autocmd('FileType', {
+    pattern = 'python',
+    callback = function()
+      vim.opt_local.expandtab = true
+      vim.opt_local.tabstop = 4
+      vim.opt_local.shiftwidth = 4
+      vim.opt_local.softtabstop = 4
+    end,
+  })
+
+  -- local: Neovim detects `.env` as filetype `env`, which has no syntax or
+  -- parser. Treat dotenv files as shell so treesitter and bashls can help.
+  vim.api.nvim_create_autocmd({ 'BufRead', 'BufNewFile' }, {
+    pattern = { '*.env', '.env', '.env.*' },
+    callback = function() vim.bo.filetype = 'sh' end,
   })
 end
 
@@ -746,6 +770,12 @@ do
 
     stylua = {}, -- Used to format Lua code
 
+    -- local: basic editing + scripting support
+    jsonls = {}, -- JSON / JSONC
+    yamlls = {}, -- YAML
+    bashls = {}, -- sh / bash (also .env, see Section 2)
+    ruff = {}, -- Python linting, hover and formatting
+
     -- Special Lua Config, as recommended by neovim help docs
     lua_ls = {
       on_init = function(client)
@@ -804,6 +834,7 @@ do
   local ensure_installed = vim.tbl_keys(servers or {})
   vim.list_extend(ensure_installed, {
     -- You can add other tools here that you want Mason to install
+    'shfmt', -- shell formatter used by conform
   })
 
   require('mason-tool-installer').setup { ensure_installed = ensure_installed }
@@ -846,6 +877,13 @@ do
       --
       -- You can use 'stop_after_first' to run the first available formatter from the list
       -- javascript = { "prettierd", "prettier", stop_after_first = true },
+
+      -- local: basic editing + scripting support
+      lua = { 'stylua' },
+      python = { 'ruff_format' },
+      sh = { 'shfmt' },
+      -- json/jsonc/yaml have no external formatter: `<leader>f` falls back to
+      -- LSP formatting (jsonls / yamlls) via `default_format_opts` above.
     },
   }
 
@@ -948,7 +986,8 @@ do
   vim.pack.add { { src = gh 'nvim-treesitter/nvim-treesitter', version = 'main' } }
 
   -- Ensure basic parsers are installed
-  local parsers = { 'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc' }
+  -- local: json/yaml/python added for general editing + scripting
+  local parsers = { 'bash', 'c', 'diff', 'html', 'json', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'python', 'query', 'vim', 'vimdoc', 'yaml' }
   require('nvim-treesitter').install(parsers)
 
   ---@param buf integer

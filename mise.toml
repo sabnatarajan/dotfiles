@@ -9,6 +9,7 @@
 # OpenCode
 # File-level link so machine-local files (service.json, plugins/) stay untracked.
 "~/.config/opencode/opencode.jsonc" = { source = "opencode/opencode.jsonc", mode = "symlink" }
+"~/.config/opencode/cli.json" = { source = "opencode/cli.json", mode = "symlink" }
 
 # Git
 "~/.config/git/config" = { source = "git/config", mode = "symlink" }

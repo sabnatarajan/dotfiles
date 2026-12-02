@@ -215,7 +215,12 @@ do
     },
   }
 
-  vim.keymap.set('n', '<leader>q', vim.diagnostic.setloclist, { desc = 'Open diagnostic [Q]uickfix list' })
+  -- Write & quit shortcuts (carried over from the pre-AstroNvim config)
+  vim.keymap.set('n', '<leader>w', '<cmd>w<CR>', { desc = 'Save' })
+  vim.keymap.set('n', '<leader>wq', '<cmd>wq<CR>', { desc = 'Save and quit' })
+  vim.keymap.set('n', '<leader>q', '<cmd>q<CR>', { desc = 'Quit' })
+  vim.keymap.set('n', '<leader>qq', '<cmd>q<CR>', { desc = 'Quit' })
+  vim.keymap.set('n', '<leader>qa', '<cmd>qa!<CR>', { desc = 'Quit all without saving' })
 
   -- Exit terminal mode in the builtin terminal with a shortcut that is a bit easier
   -- for people to discover. Otherwise, you normally need to press <C-\><C-n>, which
